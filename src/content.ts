@@ -1,7 +1,7 @@
 // All of the site's copy lives here.
 
-export type PageId = 'home' | 'projects' | 'experience' | 'playground' | 'writing' | 'post'
-export const NAV: Exclude<PageId, 'post'>[] = ['home', 'projects', 'experience', 'playground' /* , 'writing' */]
+export type PageId = 'home' | 'about' | 'sandbox' | 'terminal' | 'writing' | 'post'
+export const NAV: Exclude<PageId, 'post'>[] = ['home', 'about', 'sandbox', 'terminal' /* , 'writing' */]
 
 export const EMAIL = 'brianbrown.bjb@gmail.com'
 
@@ -12,25 +12,50 @@ export const SOCIALS = {
   youtube: 'https://www.youtube.com/@Brian-dm2wy',
 }
 
-export interface Entry { name: string; href?: string; desc: string; meta: string }
+// Shown beside an entry, from public/: a screenshot or gif, or a terminal recording (asciicast v2,
+// made with guest/record.py) replayed in a small terminal.
+export type Media = { kind: 'image'; src: string; alt: string } | { kind: 'cast'; src: string; label: string }
+export interface Entry { name: string; href?: string; desc: string; meta: string; media?: Media }
 
 export const PROJECTS: Entry[] = [
+  // Placeholder descriptions: to be rewritten by hand.
   {
-    name: 'Archive Vision',
-    desc: 'Senior design project at UF: an archival document platform with handwritten text recognition and a RAG chatbot with ChromaDB vector search.',
-    meta: 'FastAPI · Celery · Redis · ChromaDB · 2026',
+    name: 'bluer-bubbles',
+    href: 'https://github.com/brian-brow/bluer-bubbles',
+    desc: "An iMessage client for any browser. A Rust server on the Mac reads Messages' SQLite database and the contacts, sends through Messages.app, and serves it over Tailscale. Group chats, tapbacks, fuzzy search, and Omarchy theme sync.",
+    meta: 'Rust · axum · React · SQLite · Tailscale · 2026',
+    media: { kind: 'image', src: '/projects/bluer-bubbles.webp', alt: 'Bluer Bubbles showing a group chat, with the conversation list on the left' },
+  },
+  {
+    name: 'big-mouse',
+    href: 'https://github.com/brian-brow/BigMouse',
+    desc: 'A Hyprland plugin that enlarges the cursor when you shake the mouse, like macOS shake to locate.',
+    meta: 'C++23 · Hyprland · 2026',
+    media: { kind: 'image', src: '/projects/big-mouse.gif', alt: 'Shaking the mouse over a desktop makes the cursor grow, then shrink back' },
+  },
+  {
+    name: 'inch',
+    href: 'https://github.com/brian-brow/rust',
+    desc: 'A small terminal progress bar for Rust, standard library only.',
+    meta: 'Rust · 2026',
+    media: { kind: 'cast', src: '/projects/inch.cast', label: "inch's demo example running in a terminal: progress bars fill, log lines stack beneath them, and the last task is cancelled" },
   },
   {
     name: 'neural-net',
     href: 'https://github.com/brian-brow/neural-net',
-    desc: 'A neural network in C++ with no ML or math libraries: custom tensor operations, ReLU and softmax layers, and mini-batch SGD backpropagation. 97.96% test accuracy on MNIST.',
+    desc: 'A neural network in C++ with no ML or math libraries. 97.96% test accuracy on MNIST.',
     meta: 'C++ · 2026',
   },
   {
-    name: 'bluer-bubbles',
-    href: 'https://github.com/brian-brow/bluer-bubbles',
-    desc: 'A Linux iMessage client. A Swift companion API on macOS reads and sends messages, and a Linux service syncs them over Tailscale into SQLite for a Tauri desktop app.',
-    meta: 'Tauri · React · Swift · 2026',
+    name: 'snake-tui',
+    href: 'https://github.com/brian-brow/snake-tui',
+    desc: 'Snake in C with raw termios. Playable here: open the terminal tab and type snake.',
+    meta: 'C · 2026',
+  },
+  {
+    name: 'Archive Vision',
+    desc: 'Senior design project at UF: an archival document platform with handwritten text recognition and a RAG chatbot.',
+    meta: 'FastAPI · Celery · Redis · ChromaDB · 2026',
   },
 ]
 
@@ -43,29 +68,33 @@ export const OPEN_SOURCE: Entry[] = [
   },
 ]
 
-export interface Job { org: string; roles: string[]; lines: string[] }
+// `logo`: a mask under public/ (opaque = ink), drawn in the theme's muted color: a 1-bit image at
+// its native size stays crisp and dithered like the skull. `official` logos are drawn in the
+// theme's `mono` color instead (white or black), for brands that only allow approved colors.
+export interface Job { org: string; roles: string[]; note?: string; logo?: { src: string; size: number; official?: boolean } }
 
+// Kept short on purpose: shown on the projects page under the projects.
 export const EXPERIENCE: Job[] = [
   {
     org: 'Loxahatchee River District',
+    logo: { src: '/logos/loxahatchee.png', size: 96 },
     roles: ['Software Engineer · Jun 2026 – present', 'IT Intern · May 2025 – Jun 2026'],
-    lines: [
-      'React inventory platform that cut a 3,500-item count from a week of overtime to two days.',
-      'PostgreSQL schema and Django backend for a replacement customer billing system.',
-      'Took over two contractor-built AI vision apps and moved them to Azure Container Apps with CI/CD.',
-      'Python ETL service syncing four third-party APIs into SQL Server daily.',
-      'Raspberry Pi Pico firmware for remote monitoring of isolated pump stations.',
-    ],
+    note: 'Internal tools, data pipelines, and a new billing system for a wastewater utility.',
   },
   {
     org: 'Kratos Defense & Security Solutions',
+    logo: { src: '/logos/kratos.png', size: 96 },
     roles: ['Digital Engineering Intern · May – Aug 2023'],
-    lines: ['Performance calculations in a C++ steady-state engine model, and Cameo models to find optimal inputs for a candidate turbojet engine.'],
+    note: 'Turbojet engine performance modeling in C++.',
   },
 ]
 
 export const EDUCATION: Job[] = [
-  { org: 'University of Florida', roles: ['B.S. Computer Science · May 2026'], lines: ['GPA 3.66'] },
+  {
+    org: 'University of Florida', roles: ['B.S. Computer Science · May 2026'],
+    // UF's brand rules: the logo can't be altered, only shown in approved colors.
+    logo: { src: '/logos/uf.svg', size: 96, official: true },
+  },
 ]
 
 export interface Post { slug: string; date: string; title: string; summary: string; body: string[] }
@@ -83,9 +112,16 @@ export const POSTS: Post[] = [
   },
 ]
 
-// What the skull might say when a tab opens (one picked at random, half the time).
-export const SAY_CHANCE = 0.5
-export const SAYINGS: Partial<Record<PageId, string[]>> = {
-  projects: ['wow!'],
-  playground: ['This was more impressive before ai', 'I love sand'],
-}
+// What the skull says when clicked, one at random.
+export const SKULL_LINES = [
+  'hello!',
+  'yowch!!',
+  'this was more impressive before ai',
+  'this guys pretty good',
+  'I run Arch btw',
+  'please stop clicking me...',
+  "you're not still using RSA-2048 are you?",
+  'need a light?',
+  "I'm a fan of Prague",
+  'check out Rex',
+]

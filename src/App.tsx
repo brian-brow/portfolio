@@ -1,111 +1,86 @@
-import { useCallback, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { SAY_CHANCE, SAYINGS, type PageId } from './content'
-import { THEMES, prefersReducedMotion, type ThemeName } from './theme'
-import { cancelWipe, ditherWipe, hide } from './lib/ditherWipe'
+import { type PageId } from './content'
+import { PALETTES, type Mode, type Palette } from './theme'
 import { themeSwap } from './lib/themeSwap'
-import { preload } from './lib/preload'
+import { parse, title, toPath, type Route } from './lib/route'
 import { Nav } from './components/Nav'
-import { Skull, type SkullHandle } from './components/Skull'
+import { Skull } from './components/Skull'
 import { SandZone } from './components/SandZone'
+import { TerminalZone } from './components/TerminalZone'
 import { Home } from './pages/Home'
-import { Experience, Post, Projects, Writing } from './pages/Lists'
-
-const PAGE_MS = 350 // tab swap
-const PAGES: PageId[] = ['home', 'projects', 'experience', 'writing', 'post', 'playground']
+import { About, Post, Writing } from './pages/Lists'
 
 export default function App() {
-  const [themeName, setThemeName] = useState<ThemeName>('dark')
-  const [page, setPage] = useState<PageId>('home')
-  const [swapFrom, setSwapFrom] = useState<PageId | null>(null)
-  const [postIdx, setPostIdx] = useState(0)
-  const theme = THEMES[themeName]
+  const [palette, setPalette] = useState<Palette>('sage')
+  const [mode, setMode] = useState<Mode>('dark')
+  const [route, setRoute] = useState<Route>(() => parse(location.pathname) ?? { page: 'home', post: 0 })
+  const { page, post: postIdx } = route
+  const theme = PALETTES[palette][mode]
 
-  const els = useRef<Partial<Record<PageId, HTMLDivElement | null>>>({})
-  const skull = useRef<SkullHandle>(null)
-  const pageRef = useRef(page)
-  pageRef.current = page
-  const settleT = useRef<number>(undefined)
-
-  // Whatever happened mid-swap, make sure the current page ends up fully shown and the rest hidden.
-  const settle = useCallback(() => {
-    for (const id of PAGES) {
-      const el = els.current[id]
-      if (!el) continue
-      cancelWipe(el)
-      el.style.clipPath = ''
-      el.style.visibility = id === pageRef.current ? 'visible' : 'hidden'
-    }
-    setSwapFrom(null)
+  // The URL follows the route: a new history entry per navigation, and Back/Forward set the route
+  // from the URL. An unknown path is swapped for its fallback (home) without adding an entry.
+  const go = (next: Route) => {
+    const path = toPath(next)
+    if (path !== location.pathname) history.pushState(null, '', path)
+    setRoute(next)
+    scrollTo(0, 0)
+  }
+  useEffect(() => {
+    history.scrollRestoration = 'manual' // pages share one document, so the browser's saved offsets don't fit
+    if (toPath(route) !== location.pathname) history.replaceState(null, '', toPath(route))
+    const onPop = () => { setRoute(parse(location.pathname) ?? { page: 'home', post: 0 }); scrollTo(0, 0) }
+    addEventListener('popstate', onPop)
+    return () => removeEventListener('popstate', onPop)
   }, [])
+  useEffect(() => { document.title = title(route) }, [route])
 
-  // Tab swap: only the text changes. Both pages share one spot; the old one dithers out from
-  // the left while the new one dithers in from the left, at the same time.
-  const swapPage = useCallback((id: PageId, done?: () => void) => {
-    const from = pageRef.current
-    if (id === from) return
-    const inEl = els.current[id], outEl = els.current[from]
-    if (prefersReducedMotion() || !inEl || !outEl) { setPage(id); setSwapFrom(null); done?.(); return }
-    hide(inEl)
-    inEl.style.visibility = 'visible'
-    setPage(id)
-    setSwapFrom(from)
-    requestAnimationFrame(() => {
-      ditherWipe(outEl, {
-        out: true, ms: PAGE_MS,
-        done: () => {
-          outEl.style.visibility = 'hidden' // hide before un-clipping so it can't flash back
-          outEl.style.clipPath = ''
-          setSwapFrom((s) => (s === from ? null : s))
-        },
-      })
-      ditherWipe(inEl, { ms: PAGE_MS, done })
-    })
-    clearTimeout(settleT.current)
-    settleT.current = window.setTimeout(settle, PAGE_MS + 250)
-  }, [settle])
+  // Only these pages show the skull; the rest hide it and center their content instead.
+  const skulless = (id: PageId) => !(['home', 'writing', 'post'] as PageId[]).includes(id)
 
   const pick = (id: PageId) => {
     if (id === page) return
-    swapPage(id, () => {
-      const lines = SAYINGS[id]
-      if (lines && Math.random() < SAY_CHANCE) skull.current?.say(lines[Math.floor(Math.random() * lines.length)])
-    })
+    go({ page: id, post: 0 })
   }
 
   const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const next: ThemeName = themeName === 'dark' ? 'light' : 'dark'
-    themeSwap(e.currentTarget.getBoundingClientRect(), async () => flushSync(() => setThemeName(next)))
+    const next: Mode = mode === 'dark' ? 'light' : 'dark'
+    themeSwap(e.currentTarget.getBoundingClientRect(), async () => flushSync(() => setMode(next)))
+  }
+  const pickPalette = (p: Palette, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (p === palette) return
+    themeSwap(e.currentTarget.getBoundingClientRect(), async () => flushSync(() => setPalette(p)))
   }
 
-  const vis = (id: PageId) => (id === page || id === swapFrom ? 'visible' : 'hidden')
+  // Every page stays mounted (so the terminal session and sand survive a tab switch); only the current one shows.
   const pageProps = (id: PageId) => ({
-    ref: (el: HTMLDivElement | null) => { els.current[id] = el },
     'aria-hidden': id !== page,
-    style: { visibility: vis(id) } as React.CSSProperties,
+    style: { visibility: id === page ? 'visible' : 'hidden' } as React.CSSProperties,
   })
 
   return (
     <div
-      className="site"
-      style={{ '--bg': theme.bg, '--text': theme.text, '--name': theme.name, '--muted': theme.muted } as React.CSSProperties}
+      className={skulless(page) ? 'site no-skull' : 'site'}
+      style={{ '--bg': theme.bg, '--text': theme.text, '--name': theme.name, '--muted': theme.muted, '--mono': theme.mono, '--accent': theme.accent } as React.CSSProperties}
     >
-      <Nav page={page} light={themeName === 'light'} onPick={pick} onToggle={toggleTheme} />
+      <Nav page={page} light={mode === 'light'} palette={palette} onPick={pick} onToggle={toggleTheme} onPalette={pickPalette} />
       <main className="text-side">
         <div className="pages">
           <div className="page" {...pageProps('home')}><Home /></div>
-          <div className="page" {...pageProps('projects')}><Projects /></div>
-          <div className="page" {...pageProps('experience')}><Experience /></div>
+          <div className="page" {...pageProps('about')}><About theme={theme} /></div>
           <div className="page" {...pageProps('writing')}>
-            <Writing onOpen={(i) => { setPostIdx(i); swapPage('post') }} />
+            <Writing onOpen={(i) => go({ page: 'post', post: i })} />
           </div>
-          <div className="page" {...pageProps('post')}><Post index={postIdx} onBack={() => swapPage('writing')} /></div>
+          <div className="page" {...pageProps('post')}><Post index={postIdx} onBack={() => go({ page: 'writing', post: 0 })} /></div>
         </div>
-        <div className="playground" {...pageProps('playground')}>
-          <SandZone theme={theme} active={page === 'playground' || swapFrom === 'playground'} />
+        <div className="zone-page" {...pageProps('sandbox')}>
+          <SandZone theme={theme} active={page === 'sandbox'} />
+        </div>
+        <div className="zone-page" {...pageProps('terminal')}>
+          <TerminalZone theme={theme} active={page === 'terminal'} onNavigate={pick} />
         </div>
       </main>
-      <Skull ref={skull} theme={theme} />
+      <Skull theme={theme} />
     </div>
   )
 }
