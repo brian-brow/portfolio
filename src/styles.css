@@ -1,3 +1,4 @@
+html { background: #161a13; } /* until App sets the theme's (overscroll shows it) */
 body { margin: 0; }
 * { box-sizing: border-box; }
 a { color: var(--muted); text-decoration: none; }

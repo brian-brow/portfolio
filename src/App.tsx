@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { type PageId } from './content'
 import { PALETTES, type Mode, type Palette } from './theme'
@@ -34,6 +34,12 @@ export default function App() {
     return () => removeEventListener('popstate', onPop)
   }, [])
   useEffect(() => { document.title = title(route) }, [route])
+  // The page behind .site, which shows when the page is pulled past its ends (overscroll bounce),
+  // and the browser chrome's tint on mobile. Layout effect: same commit as the theme swap's snapshot.
+  useLayoutEffect(() => {
+    document.documentElement.style.background = theme.bg
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.bg)
+  }, [theme.bg])
 
   // Only these pages show the skull; the rest hide it and center their content instead.
   const skulless = (id: PageId) => !(['home', 'writing', 'post'] as PageId[]).includes(id)
