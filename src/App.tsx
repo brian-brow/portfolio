@@ -9,7 +9,7 @@ import { Skull } from './components/Skull'
 import { SandZone } from './components/SandZone'
 import { TerminalZone } from './components/TerminalZone'
 import { Home } from './pages/Home'
-import { About, Post, Writing } from './pages/Lists'
+import { Portfolio, Post, Writing } from './pages/Lists'
 
 export default function App() {
   const [palette, setPalette] = useState<Palette>('sage')
@@ -67,7 +67,7 @@ export default function App() {
       <main className="text-side">
         <div className="pages">
           <div className="page" {...pageProps('home')}><Home /></div>
-          <div className="page" {...pageProps('about')}><About theme={theme} /></div>
+          <div className="page" {...pageProps('portfolio')}><Portfolio theme={theme} onPick={pick} /></div>
           <div className="page" {...pageProps('writing')}>
             <Writing onOpen={(i) => go({ page: 'post', post: i })} />
           </div>

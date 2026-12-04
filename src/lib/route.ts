@@ -3,7 +3,7 @@ import { NAV, POSTS, type PageId } from '../content'
 // URLs for the tabs. The site is still one app with every page mounted; the path only records
 // which one is showing, so links, reloads and Back/Forward land in the right place.
 //   /              home
-//   /about         about (likewise sandbox, terminal)
+//   /portfolio     portfolio (likewise sandbox, terminal)
 //   /writing       the post list, and /writing/<slug> one post, once writing is in NAV
 export interface Route { page: PageId; post: number }
 

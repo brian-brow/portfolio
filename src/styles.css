@@ -62,32 +62,36 @@ button { font: inherit; color: inherit; }
    Skull pages don't scroll, and a background there would cover the top of the skull. */
 .no-skull .nav { background: var(--bg); }
 
-/* About: a centered column with left-aligned text. */
+/* Portfolio: a centered column with left-aligned text. */
 /* Wide enough for a project beside its screenshot; plain text entries keep a readable measure. */
-.stack.about { width: min(64em, 100%); max-width: none; margin-inline: auto; align-items: flex-start; text-align: left; }
-.about .item { align-items: flex-start; max-width: 34em; }
+.stack.portfolio { width: min(64em, 100%); max-width: none; margin-inline: auto; align-items: flex-start; text-align: left; }
+.portfolio .item { align-items: flex-start; max-width: 34em; }
 /* Entries with no image or logo sit centered in the wide column (text still left-aligned);
    headings stay at the column's left edge. */
-.about .list > li.item { align-self: center; width: 100%; }
+.portfolio .list > li.item { align-self: center; width: 100%; }
 /* A job with its logo to the left. */
 /* The gap is UF's required clear space: half the monogram's height. */
 .logo-item { display: flex; align-items: center; gap: 36px; }
 /* Centered so the text lines up with the centered text-only entries, the logo hanging out to
    its left: the right padding mirrors the logo and gap. Dropped when there's no room. */
-.about .list > .logo-item { --hang: calc(96px + 36px); align-self: center; width: calc(34em + 2 * var(--hang)); max-width: 100%; padding-right: var(--hang); }
-@media (max-width: 900px) { .about .list > .logo-item { padding-right: 0; } }
+.portfolio .list > .logo-item { --hang: calc(96px + 36px); align-self: center; width: calc(34em + 2 * var(--hang)); max-width: 100%; padding-right: var(--hang); }
+@media (max-width: 900px) { .portfolio .list > .logo-item { padding-right: 0; } }
 .logo { flex: none; background: var(--muted); mask: no-repeat center / contain; image-rendering: pixelated; }
 .logo.official { background: var(--mono); }
 /* Projects with a screenshot: text and image side by side, the image switching sides each row
    down the list (odd rows: image right). Stacked on narrow screens. */
 .demo { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: center; }
 .demo .media { display: block; width: 100%; height: auto; border: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); }
+.zoom { display: block; width: 100%; border: 0; padding: 0; background: none; cursor: pointer; }
+.zoomed { border: 0; padding: 0; background: none; max-width: 95vw; max-height: 90vh; }
+.zoomed::backdrop { background: color-mix(in srgb, var(--bg) 85%, transparent); }
+.zoomed img { display: block; max-width: 95vw; max-height: 90vh; }
 .projects > .demo:nth-child(even) { grid-template-columns: 1.4fr 1fr; }
 .projects > .demo:nth-child(even) > :last-child { order: -1; }
 /* A terminal recording (CastPlayer): fixed columns, so the font shrinks with the space it gets. */
 .cast { padding: 14px 16px; overflow: hidden; }
 .cast .wterm {
-  border-radius: 0; box-shadow: none; padding: 0; height: auto;
+  border-radius: 0; box-shadow: none; padding: 0; height: auto; width: fit-content; margin-inline: auto;
   --term-font-family: 'JetBrains Mono', monospace; --term-font-size: clamp(9px, 1.05vw, 13px);
 }
 @media (max-width: 760px) {
@@ -95,8 +99,8 @@ button { font: inherit; color: inherit; }
   .projects > .demo:nth-child(even) > :last-child { order: 0; }
 }
 /* In the page's flow, so the page itself scrolls (no inner scroll box). */
-.about-body { width: 100%; display: flex; flex-direction: column; gap: 32px; }
-.about-body > .subheading:first-child { margin-top: 0; }
+.portfolio-body { width: 100%; display: flex; flex-direction: column; gap: 32px; }
+.portfolio-body > .subheading:first-child { margin-top: 0; }
 
 /* All pages share one spot; only the current one is shown. Hidden ones are display: none so a
    long page (projects) doesn't make the others tall too. They hold no state, unlike the sand
@@ -124,7 +128,9 @@ button { font: inherit; color: inherit; }
 .ripple .out svg { display: block; width: .55em; height: .55em; } /* block in an inline-block: its bottom is the baseline */
 .ripple:hover .out, .ripple:focus-visible .out { transform: translate(2px, -2px); }
 .ripple:hover span, .ripple:focus-visible span { animation: ripple .45s calc(var(--i) * 28ms) ease-out; }
-@keyframes ripple { 35% { color: var(--accent); } }
+@keyframes ripple { 35% { color: var(--ripple, var(--accent)); } }
+.ripple.light { --ripple: var(--name); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.ripple.light:hover { color: inherit; } /* over a:hover, so only the wave changes the color */
 @media (prefers-reduced-motion: reduce) {
   .ripple:hover span, .ripple:focus-visible span { animation: none; }
   .ripple:hover .out, .ripple:focus-visible .out { transform: none; }

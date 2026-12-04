@@ -1,17 +1,20 @@
+import { useRef } from 'react'
 import { CastPlayer } from '../components/CastPlayer'
-import { EDUCATION, EXPERIENCE, OPEN_SOURCE, POSTS, PROJECTS, type Entry, type Job } from '../content'
+import { EDUCATION, EXPERIENCE, OPEN_SOURCE, POSTS, PROJECTS, type Entry, type Job, type PageId } from '../content'
+import { toPath } from '../lib/route'
 import type { Theme } from '../theme'
 
 // An outbound link: the name plus an up-right arrow, each character its own span so a hover can
 // sweep a color across them left to right (see .ripple in styles.css). The arrow is drawn rather
 // than the ↗ glyph, which the font sets high; this one sits on the baseline like a letter.
 // Screen readers get the plain name.
+const rippleChars = (s: string) => [...s].map((c, i) => <span key={i} aria-hidden="true" style={{ '--i': i } as React.CSSProperties}>{c}</span>)
+
 function OutLink({ href, name }: { href: string; name: string }) {
-  const chars = [...name, ' ']
   return (
     <a className="item-title ripple" href={href} target="_blank" rel="noreferrer" aria-label={`${name} (opens in a new tab)`}>
-      {chars.map((c, i) => <span key={i} aria-hidden="true" style={{ '--i': i } as React.CSSProperties}>{c}</span>)}
-      <span className="out" aria-hidden="true" style={{ '--i': chars.length } as React.CSSProperties}>
+      {rippleChars(name + ' ')}
+      <span className="out" aria-hidden="true" style={{ '--i': [...name].length + 1 } as React.CSSProperties}>
         <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="square">
           <path d="M1 9 9 1M3 1h6v6" />
         </svg>
@@ -20,11 +23,47 @@ function OutLink({ href, name }: { href: string; name: string }) {
   )
 }
 
-function EntryItem({ e, theme }: { e: Entry; theme: Theme }) {
+// A thumbnail that opens full size in a modal; any click closes it.
+function ZoomImage({ src, alt }: { src: string; alt: string }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  return (
+    <>
+      <dialog ref={ref} className="zoomed" onClick={() => ref.current?.close()}>
+        <img src={src} alt={alt} loading="lazy" />
+      </dialog>
+      <button type="button" className="zoom" aria-label={`Enlarge: ${alt}`} onClick={() => ref.current?.showModal()}>
+        <img className="media" src={src} alt="" loading="lazy" />
+      </button>
+    </>
+  )
+}
+
+// The description, with e.link's word as an in-site link: a real href for middle-click, a plain click switches in place.
+function Desc({ e, onPick }: { e: Entry; onPick: (id: PageId) => void }) {
+  if (!e.link) return <span className="item-desc">{e.desc}</span>
+  const { text, page } = e.link
+  const at = e.desc.indexOf(text)
+  return (
+    <span className="item-desc">
+      {e.desc.slice(0, at)}
+      <a className="ripple light" href={toPath({ page, post: 0 })} aria-label={text}
+        onClick={(ev) => {
+          if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return
+          ev.preventDefault()
+          onPick(page)
+        }}>
+        {rippleChars(text)}
+      </a>
+      {e.desc.slice(at + text.length)}
+    </span>
+  )
+}
+
+function EntryItem({ e, theme, onPick }: { e: Entry; theme: Theme; onPick: (id: PageId) => void }) {
   const text = (
     <>
       {e.href ? <OutLink href={e.href} name={e.name} /> : <span className="item-title">{e.name}</span>}
-      <span className="item-desc">{e.desc}</span>
+      <Desc e={e} onPick={onPick} />
       <span className="item-meta">{e.meta}</span>
     </>
   )
@@ -35,7 +74,7 @@ function EntryItem({ e, theme }: { e: Entry; theme: Theme }) {
     <li className="demo">
       <div className="item">{text}</div>
       {m.kind === 'image'
-        ? <img className="media" src={m.src} alt={m.alt} loading="lazy" />
+        ? <ZoomImage src={m.src} alt={m.alt} />
         : <CastPlayer src={m.src} label={m.label} theme={theme} />}
     </li>
   )
@@ -60,14 +99,14 @@ function JobItem({ j }: { j: Job }) {
   )
 }
 
-export function About({ theme }: { theme: Theme }) {
+export function Portfolio({ theme, onPick }: { theme: Theme; onPick: (id: PageId) => void }) {
   return (
-    <div className="stack about">
-      <div className="about-body">
+    <div className="stack portfolio">
+      <div className="portfolio-body">
         <h2 className="subheading">projects</h2>
-        <ul className="list projects">{PROJECTS.map((e) => <EntryItem key={e.name} e={e} theme={theme} />)}</ul>
+        <ul className="list projects">{PROJECTS.map((e) => <EntryItem key={e.name} e={e} theme={theme} onPick={onPick} />)}</ul>
         <h2 className="subheading">open source</h2>
-        <ul className="list">{OPEN_SOURCE.map((e) => <EntryItem key={e.name} e={e} theme={theme} />)}</ul>
+        <ul className="list">{OPEN_SOURCE.map((e) => <EntryItem key={e.name} e={e} theme={theme} onPick={onPick} />)}</ul>
         <h2 className="subheading">experience</h2>
         <ul className="list">{EXPERIENCE.map((j) => <JobItem key={j.org} j={j} />)}</ul>
         <h2 className="subheading">education</h2>
