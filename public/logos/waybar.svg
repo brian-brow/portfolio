@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Waybar has no logo; this is a generic one: a tiled desktop with a floating bar across the
+       top, its workspaces (the first one active) and clock cut out of it. -->
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+      <rect width="48" height="48" fill="#fff"/>
+      <rect x="9" y="9.5" width="4" height="4" rx="1" fill="#000"/>
+      <rect x="15" y="10.25" width="2.5" height="2.5" rx=".75" fill="#000"/>
+      <rect x="19.5" y="10.25" width="2.5" height="2.5" rx=".75" fill="#000"/>
+      <rect x="31" y="10.5" width="8.5" height="2" rx="1" fill="#000"/>
+    </mask>
+  </defs>
+  <rect x="6" y="7" width="36" height="9" rx="3" fill="#000" mask="url(#cut)"/>
+  <rect x="7.25" y="19.25" width="15.5" height="21.5" rx="2.5" fill="none" stroke="#000" stroke-width="2.5"/>
+  <rect x="25.25" y="19.25" width="15.5" height="9.5" rx="2.5" fill="none" stroke="#000" stroke-width="2.5"/>
+  <rect x="25.25" y="31.25" width="15.5" height="9.5" rx="2.5" fill="none" stroke="#000" stroke-width="2.5"/>
+</svg>

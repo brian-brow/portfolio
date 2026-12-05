@@ -77,8 +77,7 @@ button { font: inherit; color: inherit; }
    its left: the right padding mirrors the logo and gap. Dropped when there's no room. */
 .portfolio .list > .logo-item { --hang: calc(96px + 36px); align-self: center; width: calc(34em + 2 * var(--hang)); max-width: 100%; padding-right: var(--hang); }
 @media (max-width: 900px) { .portfolio .list > .logo-item { padding-right: 0; } }
-.logo { flex: none; background: var(--muted); mask: no-repeat center / contain; image-rendering: pixelated; }
-.logo.official { background: var(--mono); }
+.logo { flex: none; background: var(--mono); mask: no-repeat center / contain; }
 /* Projects with a screenshot: text and image side by side, the image switching sides each row
    down the list (odd rows: image right). Stacked on narrow screens. */
 .demo { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: center; }

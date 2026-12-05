@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="262 270 500 500">
+  <!-- Daycare's cube (assets/brand/logos/block.svg), without its tile, in one color: the faces are
+       solid, split by thin gaps, with the sparkle, >_ and D cut out. Its geometry is unchanged. -->
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="262" y="270" width="500" height="500">
+      <rect x="262" y="270" width="500" height="500" fill="#fff"/>
+      <path d="M296 395 L512 520 L728 395 M512 520 L512 770" fill="none" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+      <path d="M512 315 l14 32 l32 14 l-32 14 l-14 32 l-14 -32 l-32 -14 l32 -14 Z" fill="#000"/>
+      <g transform="matrix(1,0.5787,0,1,296,395)">
+        <path d="M70 95 L110 125 L70 155" fill="none" stroke="#000" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="122" y="150" width="50" height="18" rx="8" fill="#000"/>
+      </g>
+      <g transform="matrix(1,-0.5787,0,1,512,520)">
+        <path fill="#000" fill-rule="evenodd" d="M50 50 H112 A70 70 0 0 1 112 190 H50 Z M88 86 V154 H110 A34 34 0 0 0 110 86 Z"/>
+      </g>
+    </mask>
+  </defs>
+  <path d="M512 270 L728 395 L728 645 L512 770 L296 645 L296 395 Z" fill="#000" mask="url(#cut)"/>
+</svg>

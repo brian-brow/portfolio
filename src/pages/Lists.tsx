@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { CastPlayer } from '../components/CastPlayer'
-import { EDUCATION, EXPERIENCE, OPEN_SOURCE, POSTS, PROJECTS, type Entry, type Job, type PageId } from '../content'
+import { EDUCATION, EXPERIENCE, OPEN_SOURCE, POSTS, PROJECTS, type Entry, type Job, type Logo, type PageId } from '../content'
 import { toPath } from '../lib/route'
 import type { Theme } from '../theme'
 
@@ -68,7 +68,7 @@ function EntryItem({ e, theme, onPick }: { e: Entry; theme: Theme; onPick: (id: 
     </>
   )
   const m = e.media
-  if (!m) return <li className="item">{text}</li>
+  if (!m) return e.logo ? <LogoItem logo={e.logo}>{text}</LogoItem> : <li className="item">{text}</li>
   // Text and media side by side; CSS alternates which side the media is on.
   return (
     <li className="demo">
@@ -88,13 +88,16 @@ function JobItem({ j }: { j: Job }) {
       {j.note && <span className="item-desc">{j.note}</span>}
     </>
   )
-  if (!j.logo) return <li className="item">{text}</li>
-  const { src, size, official } = j.logo
+  return j.logo ? <LogoItem logo={j.logo}>{text}</LogoItem> : <li className="item">{text}</li>
+}
+
+// An entry or job with its logo to the left.
+function LogoItem({ logo: { src, size }, children }: { logo: Logo; children: React.ReactNode }) {
   return (
     <li className="logo-item">
-      {/* Decorative: the org's name is right beside it. */}
-      <span className={official ? 'logo official' : 'logo'} aria-hidden="true" style={{ width: size, height: size, maskImage: `url(${src})` }} />
-      <div className="item">{text}</div>
+      {/* Decorative: the name is right beside it. */}
+      <span className="logo" aria-hidden="true" style={{ width: size, height: size, maskImage: `url(${src})` }} />
+      <div className="item">{children}</div>
     </li>
   )
 }

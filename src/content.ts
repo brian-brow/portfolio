@@ -23,13 +23,19 @@ export const SOCIALS = {
 export type Media =
   | { kind: "image"; src: string; alt: string }
   | { kind: "cast"; src: string; label: string };
+// `logo`: a one-color SVG under public/logos, used as a mask (opaque = ink) and drawn in the
+// theme's white or black (`mono`).
+export interface Logo { src: string; size: number }
+
 // link: a word in desc that switches to another page of the site.
+// An entry shows media or a logo, not both.
 export interface Entry {
   name: string;
   href?: string;
   desc: string;
   meta: string;
   media?: Media;
+  logo?: Logo;
   link?: { text: string; page: PageId };
 }
 
@@ -101,24 +107,29 @@ export const OPEN_SOURCE: Entry[] = [
     href: "https://github.com/Alexays/Waybar/pull/5232",
     desc: "Diagnosed and fixed a bug where custom scroll actions silently overrode the user's enable-bar-scroll setting. Patch merged upstream.",
     meta: "merged · +2 -2 · C++ · 2026",
+    logo: { src: "/logos/waybar.svg", size: 96 },
+  },
+  {
+    name: "Daycare",
+    href: "https://github.com/ASLaskin/Daycare/pull/3",
+    desc: "Built the session coordinator for an app where one agent runs a team of others: a Bun service that keeps every Claude and Codex session alive across restarts and gives the master agent tools to start and steer its workers.",
+    meta: "merged · TypeScript · 2026",
+    logo: { src: "/logos/daycare.svg", size: 96 },
   },
 ];
 
-// `logo`: a mask under public/ (opaque = ink), drawn in the theme's muted color: a 1-bit image at
-// its native size stays crisp and dithered like the skull. `official` logos are drawn in the
-// theme's `mono` color instead (white or black), for brands that only allow approved colors.
 export interface Job {
   org: string;
   roles: string[];
   note?: string;
-  logo?: { src: string; size: number; official?: boolean };
+  logo?: Logo;
 }
 
 // Kept short on purpose: shown on the projects page under the projects.
 export const EXPERIENCE: Job[] = [
   {
     org: "Loxahatchee River District",
-    logo: { src: "/logos/loxahatchee.png", size: 96 },
+    logo: { src: "/logos/osprey.svg", size: 96 },
     roles: [
       "Software Engineer · Jun 2026 – present",
       "IT Intern · May 2025 – Jun 2026",
@@ -127,7 +138,7 @@ export const EXPERIENCE: Job[] = [
   },
   {
     org: "Kratos Defense & Security Solutions",
-    logo: { src: "/logos/kratos.png", size: 96 },
+    logo: { src: "/logos/kratos.svg", size: 96 },
     roles: ["Digital Engineering Intern · May – Aug 2023"],
     note: "Turbojet engine performance modeling in C++.",
   },
@@ -137,8 +148,8 @@ export const EDUCATION: Job[] = [
   {
     org: "University of Florida",
     roles: ["B.S. Computer Science · May 2026"],
-    // UF's brand rules: the logo can't be altered, only shown in approved colors.
-    logo: { src: "/logos/uf.svg", size: 96, official: true },
+    // UF's brand rules: the logo can't be altered, only shown in approved colors (white and black are).
+    logo: { src: "/logos/uf.svg", size: 96 },
   },
 ];
 
